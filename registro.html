@@ -1,0 +1,162 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registro de Libros</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous" />
+  <style>
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: radial-gradient(circle at top right, rgba(59, 130, 246, 0.18), transparent 36%),
+                  linear-gradient(180deg, #f7fbff 0%, #eef4ff 100%);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+    .page-card {
+      width: min(100%, 640px);
+      border: none;
+      border-radius: 1.75rem;
+      box-shadow: 0 30px 60px rgba(15, 23, 42, 0.14);
+      overflow: hidden;
+    }
+    .page-card .card-header {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: #fff;
+      border: none;
+      padding: 1.75rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .page-card .card-header h1 {
+      margin: 0;
+      font-size: 1.8rem;
+      letter-spacing: -0.03em;
+    }
+    .card-body {
+      padding: 2rem;
+      background: #ffffff;
+    }
+    .form-label {
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    .form-control {
+      min-height: 54px;
+      border-radius: 1rem;
+      border: 1px solid #d6e4ff;
+      box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .form-control:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 0.15rem rgba(59, 130, 246, 0.16);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: space-between;
+      margin-top: 1.5rem;
+    }
+    .btn-primary,
+    .btn-secondary {
+      min-height: 52px;
+      border-radius: 1rem;
+      font-weight: 700;
+      padding: 0.95rem 1.5rem;
+    }
+    .btn-primary {
+      box-shadow: 0 14px 30px rgba(59, 130, 246, 0.2);
+    }
+    #mensajeGuardado {
+      margin-top: 1.25rem;
+      border-radius: 1rem;
+      font-size: 0.96rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="page-card card">
+    <header class="card-header">
+      <h1>Registro</h1>
+      <button id="btnRegresar" type="button" class="btn btn-secondary btn-sm">Volver</button>
+    </header>
+    <div class="card-body">
+      <form id="formRegistro" class="row g-3">
+        <div class="col-12">
+          <label for="codigo" class="form-label">Código</label>
+          <input type="text" id="codigo" class="form-control" placeholder="L001" required />
+        </div>
+        <div class="col-12">
+          <label for="nombre" class="form-label">Nombre</label>
+          <input type="text" id="nombre" class="form-control" placeholder="Cien Años de Soledad" required />
+        </div>
+        <div class="col-12">
+          <label for="autor" class="form-label">Autor</label>
+          <input type="text" id="autor" class="form-control" placeholder="Gabriel García Márquez" required />
+        </div>
+        <div class="col-12">
+          <label for="anio" class="form-label">Año</label>
+          <input type="number" id="anio" class="form-control" placeholder="1967" required min="1000" max="2099" />
+        </div>
+        <div class="col-12 actions">
+          <button type="submit" class="btn btn-primary w-100">Guardar</button>
+        </div>
+      </form>
+      <div id="mensajeGuardado" class="alert d-none" role="alert"></div>
+    </div>
+  </main>
+
+  <script>
+    const normalizeText = (value) => value.replace(/\s+/g, " ").trim();
+    const form = document.getElementById("formRegistro");
+    const mensaje = document.getElementById("mensajeGuardado");
+
+    const STORAGE_KEY = "libros";
+
+    const getStoredLibros = () => {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    };
+
+    const saveStoredLibros = (libros) => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(libros));
+    };
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const codigo = normalizeText(document.getElementById("codigo").value);
+      const nombre = normalizeText(document.getElementById("nombre").value);
+      const autor = normalizeText(document.getElementById("autor").value);
+      const anio = normalizeText(document.getElementById("anio").value);
+
+      if (!codigo || !nombre || !autor || !anio) {
+        mensaje.textContent = "Completa todos los campos correctamente.";
+        mensaje.className = "alert alert-warning";
+        return;
+      }
+
+      const libros = getStoredLibros();
+      libros.push({ codigo, nombre, autor, anio });
+      saveStoredLibros(libros);
+
+      mensaje.textContent = "Libro guardado correctamente.";
+      mensaje.className = "alert alert-success";
+      form.reset();
+    });
+
+    document.getElementById("btnRegresar").addEventListener("click", function () {
+      window.location.href = "index.html";
+    });
+  </script>
+</body>
+</html>
